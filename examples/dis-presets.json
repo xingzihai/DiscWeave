@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 4,
+  "cdPresets": [],
+  "bluRayPresets": [],
+  "dvdPresets": [
+    {
+      "id": "ritek-dvd-r-e-series",
+      "displayName": "铼德 DVD-R E时代系列",
+      "description": "铼德 DVD-R E时代系列实测标定参数：24.0631091841–58.2337337546 mm，共 2,298,496 个扇区；采用三次轨距分布。MID 为 RITEKF1，圈码为 DR5F6O-PW104。",
+      "totalSectors": 2298496,
+      "usableSectors": 2297888,
+      "innerRadiusMm": 24.063109184084034,
+      "outerRadiusMm": 58.23373375457525,
+      "channelBitLengthNm": 133.3,
+      "pitchLinear": -3.2229430281730407e-06,
+      "pitchQuadratic": 1.0507210681810583e-05,
+      "pitchCubic": -8.562064227346657e-06,
+      "displayNameResourceKey": "DiscPreset_RitekDvdRESeries_DisplayName",
+      "descriptionResourceKey": "DiscPreset_RitekDvdRESeries_Description",
+      "contributor": "bczhc"
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src data:; form-action 'none'; frame-src 'none'; base-uri 'none'; script-src 'self'">
+  <title>DiscWeave · 光织 · DVD 图文混排</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="m4 18 5-5 3 3 5-6 4 4"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 3h18"/></symbol>
+  <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24"><path d="M3 9V5a2 2 0 0 1 2-2h4M3 15v4a2 2 0 0 0 2 2h4M21 9V5a2 2 0 0 0-2-2h-4M21 15v4a2 2 0 0 1-2 2h-4M3 12h18"/><path d="M7 8h10M7 16h6" opacity=".5"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5A6.5 6.5 0 0 0 5.5 12m6.5 6.5a6.5 6.5 0 0 0 6.5-6.5"/></symbol>
+  <symbol id="tone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="layout" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="6" rx="1.5"/><rect x="19" y="4" width="2" height="6" rx="1"/><rect x="3" y="14" width="5" height="6" rx="1.5"/><rect x="12" y="14" width="9" height="6" rx="1.5"/></symbol>
+  <symbol id="move" viewBox="0 0 24 24"><path d="M12 2v20m-3-17 3-3 3 3m-6 14 3 3 3-3M2 12h20M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
+  <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1.4 7.1M3 4v6h6"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v-.25"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+<header class="topbar">
+  <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+    <circle cx="18" cy="18" r="15.5" stroke="currentColor" stroke-width="2.5" fill="none"/>
+    <path d="M18 2.5a15.5 15.5 0 0 0-15.5 15.5H12a6 6 0 0 1 6-6zm0 31A15.5 15.5 0 0 0 33.5 18H24a6 6 0 0 1-6 6z" fill="currentColor"/>
+    <circle cx="18" cy="18" r="3" stroke="currentColor" stroke-width="1.7" fill="none"/>
+  </svg>
+  <h1>DiscWeave · 光织</h1>
+  <span class="barline"></span><span class="subtitle">DVD 图文混排</span>
+  <div class="grow"></div>
+  <label for="format" class="formatLabel">镜像格式</label>
+  <div class="select format">
+    <select class="edit" id="format">
+      <option value="iso">ISO 9660 + Joliet</option>
+      <option value="udf">UDF 2.01 高密度散排（实验）</option>
+      <option value="guard-archive">纠错归档 · 任意文件</option>
+      <option value="linux-live">Linux 融合启动 · 自动修复</option>
+      <option value="keep-boot">保留启动 ISO · 外圈绘图</option>
+      <option value="boot">启动 ISO 重排（实验）</option>
+      <option value="archive">原尺寸归档 · 8 字节混排</option>
+      <option value="stream-boot">按需启动 · 8 字节混排</option>
+      <option value="guard-boot">按需启动 + 自动修复</option>
+      <option value="ram-boot">内存启动 · 8 字节混排</option>
+      <option value="hybrid-full">原尺寸启动 · UDF 散排</option>
+      <option value="hybrid">启动 ISO + UDF 散排（实验）</option>
+    </select>
+    <svg><use href="#chevron"/></svg>
+  </div>
+  <button id="plan" class="action" disabled><svg><use href="#scan"/></svg>精确排布</button>
+  <button id="export" class="action primary" disabled><svg><use href="#save"/></svg>导出 ISO</button>
+</header>
+<main>
+  <aside class="left pane">
+    <section>
+      <h2><svg><use href="#photo"/></svg>盘面图案<span class="grow"></span><button id="sample" class="link edit">示例</button></h2>
+      <div class="artbox">
+        <img id="thumb" alt="" hidden>
+        <div class="artmeta">
+          <div class="truncate" id="filename">等待载入图片</div>
+          <div class="minor mono" id="dimensions"></div>
+        </div>
+      </div>
+      <button class="full edit" id="image"><svg><use href="#swap"/></svg>更换图片</button>
+    </section>
+    <section class="data">
+      <h2><svg><use id="sourceIcon" href="#folder"/></svg><span id="sourceTitle">随盘文件</span><span class="grow"></span><button class="link edit" id="clear" disabled>清空</button></h2>
+      <div class="pair" id="addFiles">
+        <button class="edit" id="files"><svg><use href="#plus"/></svg>文件</button>
+        <button class="edit" id="folderAdd"><svg><use href="#folder"/></svg>文件夹</button>
+      </div>
+      <div id="bootPanel" hidden>
+        <button class="full edit" id="boot"><svg><use href="#folder"/></svg><span id="bootAction">选择启动 ISO</span></button>
+        <div id="bootName" class="truncate" hidden></div>
+        <p class="minor" id="bootNote">仅支持已验证的 Ubuntu Server 26.04.1 amd64 原版镜像。</p>
+      </div>
+      <div class="fileview" id="fileview">
+        <div class="empty" id="empty">
+          <svg class="emptyicon" viewBox="0 0 56 46" fill="none" aria-hidden="true">
+            <path d="M10 17V9l11-3 4-3 17 3v11" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M6 32V12q0-3 3-3h12l5 6h20q4 0 4 4v13" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M3 23q-.6-3 3-3h44q3.6 0 3 3l-4 16q-.6 3-4 3H11q-3.4 0-4-3z" stroke="currentColor" fill="var(--raised)" stroke-width="1.5"/>
+            <path d="M28 26v10m-5-5h10" stroke="var(--mint)" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <span>尚未添加文件</span>
+          <small>添加后，文件将优先排入<br>图案中的灰色区域</small>
+        </div>
+        <ul id="items"></ul>
+      </div>
+    </section>
+    <section class="layout">
+      <h2><svg><use href="#layout"/></svg>文件排布<span class="grow"></span><span class="minor" id="trials"></span></h2>
+      <button id="restore" class="full edit" hidden>从归档 ISO 或索引还原文件</button>
+      <div id="strategies" class="seg" role="group" aria-label="文件排布" aria-describedby="strategyHint">
+        <button class="edit" data-strategy="auto" aria-pressed="true">自动优化</button>
+        <button class="edit" data-strategy="original" aria-pressed="false">原图优先</button>
+        <button class="edit" data-strategy="spread" aria-pressed="false">均匀分布</button>
+      </div>
+      <div class="row extentOption" id="fitInkOption" hidden>
+        <label for="fitInk"><input type="checkbox" class="edit" id="fitInk">精确排布时放大至外缘</label>
+      </div>
+      <div class="row extentOption" id="autoGrayOption" hidden>
+        <label for="autoGray"><input type="checkbox" class="edit" id="autoGray">容量不足时自动增加灰点</label>
+      </div>
+      <p class="minor" id="strategyHint"></p>
+      <div class="row extentOption" id="extentOption">
+        <label for="multiExtent"><input type="checkbox" class="edit" id="multiExtent" aria-describedby="extentHelp">允许分段存储（实验）</label>
+        <button class="icon" id="extentInfo" aria-label="分段存储说明" aria-describedby="extentHelp">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>
+        </button>
+        <div role="tooltip" id="extentHelp">默认每个文件连续存储。开启后，单个文件最多分成 32 段，保留原始文件名。部分读取器可能无法完整读取分段文件。</div>
+      </div>
+      <p class="minor" id="modeNote" hidden></p>
+    </section>
+    <section class="storage">
+      <div class="row"><span id="usageLabel">文件用量</span><span class="grow"></span><span class="minor" id="count">0 个文件</span></div>
+      <div class="meter"><div id="usage"></div></div>
+      <div class="row mono"><span id="used">0 B</span><span class="grow"></span><span id="capacity"></span></div>
+      <div class="minor" id="limit"></div>
+      <div class="minor" id="grayCapacity" hidden title="按排布前的图案统计。每个文件或分段需要连续的扇区，超出时可能占用黑白图案。">
+        <div class="row">纯灰区域合计<span class="grow"></span><span id="grayTotal" class="mono"></span></div>
+        <div class="row">最大连续灰区<span class="grow"></span><span id="grayRun" class="mono"></span></div>
+        <div class="row" id="grayUsedRow">灰区已放文件<span class="grow"></span><span id="grayUsed" class="mono"></span></div>
+        <div id="recoveryRow" hidden><div class="row">校验与备用索引<span class="grow"></span><span id="recoveryBytes" class="mono"></span></div></div>
+        <div class="row">灰区剩余填充<span class="grow"></span><span id="grayFree" class="mono"></span></div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="workspace">
+    <div class="viewbar">
+      <div class="seg views" role="group" aria-label="预览模式">
+        <button id="live" data-view="live" aria-pressed="true">实时设计</button>
+        <button id="proof" data-view="preview" aria-pressed="false" title="精确排布后查看成品模拟" disabled>成品模拟</button>
+        <button id="map" data-view="map" aria-pressed="false" title="精确排布后查看文件分布" disabled>文件落点</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="mount" id="mount">
+        <canvas id="discView" aria-label="光盘图案预览，可用方向键微调位置" tabindex="0"></canvas>
+      </div>
+      <div id="loading" class="minor">正在载入盘面…</div>
+    </div>
+    <div class="below">
+      <div id="viewHint" class="minor" role="status"></div>
+      <div id="key">
+        <span id="blackKey"><i></i>黑 <b></b></span>
+        <span id="grayKey"><i></i>灰 <b></b></span>
+        <span id="whiteKey"><i></i>白 <b></b></span>
+        <span id="fileKey" hidden><i></i>文件</span>
+      </div>
+    </div>
+    <div class="notice" id="notice" role="status" hidden>
+      <svg><use id="noticeIcon" href="#tick"/></svg>
+      <div id="message"></div>
+      <button class="link" id="reveal" hidden>打开目录</button>
+      <button id="dismiss" class="icon" aria-label="关闭提示"><svg><use href="#close"/></svg></button>
+    </div>
+  </div>
+
+  <aside class="right pane">
+    <section>
+      <h2><svg><use href="#disc"/></svg>盘片设置</h2>
+      <div class="row"><label for="preset">盘片预设</label><button id="profiles" class="edit" title="导入 DIS 预设或标定会话">导入 DIS 标定</button></div>
+      <div class="select"><select class="edit" id="preset"></select><svg><use href="#chevron"/></svg></div>
+      <div class="minor mono" id="radius"></div>
+      <label for="label">卷标</label>
+      <input type="text" class="edit mono" id="label" maxlength="16" value="ART_DVD" autocomplete="off" spellcheck="false">
+    </section>
+    <section>
+      <h2><svg><use href="#tone"/></svg>色调映射</h2>
+      <div class="seg" aria-label="色调映射" role="group">
+        <button class="edit" data-tone="tri" aria-pressed="true">黑白灰</button>
+        <button class="edit" data-tone="light" aria-pressed="false">白灰</button>
+        <button class="edit" data-tone="dark" aria-pressed="false">黑灰</button>
+      </div>
+      <div id="tones"><i></i><i></i><i></i></div>
+      <div class="slab" id="lowRow">
+        <label for="low">黑色阈值</label><input id="low" class="edit" type="range" min="1" max="127" value="80"><output for="low">80</output>
+      </div>
+      <div class="slab" id="highRow">
+        <label for="high">白色阈值</label><input id="high" class="edit" type="range" min="129" max="254" value="180"><output for="high">180</output>
+      </div>
+      <p class="minor">中灰与透明部分用作数据底色</p>
+    </section>
+    <section>
+      <h2><svg><use href="#move"/></svg>图案位置<span class="grow"></span><button id="reset" class="link edit"><svg><use href="#resetIcon"/></svg>复位</button></h2>
+      <div class="seg" aria-label="图片适配" role="group">
+        <button class="edit" data-fit="cover" aria-pressed="true">铺满画布</button>
+        <button class="edit" data-fit="contain" aria-pressed="false">完整适配</button>
+      </div>
+      <div class="slab zoom">
+        <label for="zoom">缩放</label><input class="edit" type="range" id="zoom" min="25" max="400" value="100"><output for="zoom">100%</output>
+      </div>
+      <div class="offsets mono"><span id="x"></span><span id="y"></span></div>
+    </section>
+  </aside>
+</main>
+<footer>
+  <i class="statuslight"></i><span id="status" role="status">等待载入</span>
+  <div id="progress" hidden><div></div></div><span id="percent" class="mono"></span>
+  <button class="link" id="cancel" hidden>取消</button>
+  <span class="grow"></span>
+  <span class="footnote" id="formatFootnote">数据 DVD · ISO 9660 + Joliet</span>
+</footer>
+</body>
+</html>

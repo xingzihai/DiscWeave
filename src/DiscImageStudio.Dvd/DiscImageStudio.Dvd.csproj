@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('Windows'))">net10.0;net10.0-windows</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DiscImageStudio.ArchitectureTests" />
+    <EmbeddedResource Include="restore.py" LogicalName="restore.py" />
+    <ProjectReference Include="..\DiscImageStudio.Core\DiscImageStudio.Core.csproj" />
+    <ProjectReference Include="..\DiscImageStudio.ImageIO\DiscImageStudio.ImageIO.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <ProjectReference Include="..\DvdImageSolver\DvdImageSolver.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <!-- Host the existing solver in the portable module. The standalone Windows
+         executable keeps its original entry point and target framework. -->
+    <Compile Include="../DvdImageSolver/**/*.cs"
+             Exclude="../DvdImageSolver/bin/**;../DvdImageSolver/obj/**"
+             LinkBase="Engine" />
+    <ProjectReference Include="../DiscImageStudio.Iso/DiscImageStudio.Iso.csproj" />
+  </ItemGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux')) and $([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture) == 'X64'">
+    <StreamSource>$(MSBuildProjectDirectory)/../../experiments/gray-stream</StreamSource>
+    <RamReader>$(MSBuildProjectDirectory)/obj/$(Configuration)/$(TargetFramework)/dis-restore</RamReader>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RamReader)' != ''">
+    <EmbeddedResource Include="$(RamReader)-stream" LogicalName="dis-stream" />
+    <EmbeddedResource Include="$(StreamSource)/premount.sh" LogicalName="stream-premount.sh" />
+    <EmbeddedResource Include="$(RamReader)" LogicalName="dis-restore" />
+    <EmbeddedResource Include="ram-premount.sh" LogicalName="ram-premount.sh" />
+  </ItemGroup>
+  <Target Name="CompileStreamReader" BeforeTargets="PrepareForBuild" Condition="'$(RamReader)' != ''"
+          Inputs="$(StreamSource)/gray-stream.c;$(StreamSource)/local-device.h;$(StreamSource)/live-repair.h;$(StreamSource)/live-map.h" Outputs="$(RamReader)-stream">
+    <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(RamReader)'))" />
+    <Exec Command="cc -Wall -Wextra -O2 -s -DINITRAMFS &quot;$(StreamSource)/gray-stream.c&quot; -o &quot;$(RamReader)-stream&quot; -lz -lcrypto" />
+  </Target>
+  <Target Name="CompileRamReader" BeforeTargets="PrepareForBuild" Condition="'$(RamReader)' != ''"
+          Inputs="ram-reader.c" Outputs="$(RamReader)">
+    <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(RamReader)'))" />
+    <Exec Command="cc -Wall -Wextra -Os -s ram-reader.c -o &quot;$(RamReader)&quot; -lz -lcrypto" />
+  </Target>
+</Project>

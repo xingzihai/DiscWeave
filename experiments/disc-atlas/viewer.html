@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>盘面里的 Ubuntu · 月下双鹤</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;margin:0;background:#10181c;color:#e7eee9;--line:#304148;--mint:#72dfc8;--muted:#9cacb2;color-scheme:dark}
+main{width:min(1280px,96vw);margin:0 auto;padding:24px 2vw 16px}b,h1,h2,p{margin:0}
+header,.bar,.stats,.group,.head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}.mark{color:var(--mint);font-size:13px;letter-spacing:.1em}
+h1{font-size:clamp(22px,2.4vw,30px);font-weight:630;letter-spacing:.03em;margin:3px 0}
+.mono,.value{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}small,.hint,footer{font-size:13px;color:var(--muted)}.meta{text-align:right}
+article{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,4vw,65px);margin:22px 0 18px}
+.mainview{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
+.canvas{width:min(100%,68vh);max-width:640px;position:relative;line-height:0}canvas{width:100%;aspect-ratio:1;cursor:crosshair}
+.center{display:flex;position:absolute;inset:32%;align-items:center;justify-content:center;line-height:1.6;text-align:center;flex-direction:column;pointer-events:none}
+.center b{font-size:clamp(19px,2.1vw,32px);font-weight:500;color:var(--mint);margin:4px 0}
+.center span{color:#c5d3d6;font-size:13px}.bar{width:100%;justify-content:center;flex-wrap:wrap;gap:6px}
+button,input{font:inherit;color:inherit}button{background:transparent;border:1px solid var(--line);cursor:pointer;border-radius:7px;padding:7px 12px;font-size:14px}
+button:hover{background:#263b40}button[aria-pressed=true]{color:var(--mint);border-color:#477e74;background:#1a3535}button:focus-visible,input:focus-visible{outline:2px solid var(--mint)}
+.right{min-width:0;display:flex;flex-direction:column;gap:12px}
+.group{justify-content:start;flex-wrap:wrap;gap:6px}.group button{padding:6px 10px}
+h2{font-size:15px;font-weight:500}.head{margin:2px 0}
+input{width:100%;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:#152329}
+#list{height:clamp(204px,34vh,372px);overflow-y:auto;scrollbar-color:#41565f transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#list button{display:flex;width:100%;align-items:center;gap:10px;justify-content:space-between;text-align:left;border:0;border-radius:0;padding:10px 11px}
+#list span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}#list small{flex:none;min-width:72px;text-align:right}.detail{padding:16px 18px;background:#17272c;border-radius:10px}
+#path{font-size:16px;overflow-wrap:anywhere;margin-bottom:12px}#tag{color:var(--mint);font-size:12px}
+.stats{align-items:flex-start;padding:10px 0;border-top:1px solid #35464b;flex-wrap:wrap}
+.value{display:block;color:#f0f5f3;font-size:14px;overflow-wrap:anywhere}.scale{margin:2px 0;height:6px;position:relative;border-radius:4px;background:#40545b;overflow:hidden}.scale i{height:100%;position:absolute;background:var(--mint);min-width:2px}.ruler{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-top:14px}#list p{padding:20px}
+@media(max-width:800px){main{width:96vw}article{grid-template-columns:1fr;gap:20px}.canvas{width:min(100%,52vh)}.meta{font-size:12px}header{flex-wrap:wrap}.center span,.center small{font-size:11px}.hint{font-size:12px}.center b{font-size:21px}#list{height:188px}.detail{order:-1}}
+</style>
+<main>
+<header><div><div class="mark">DISC IMAGE STUDIO　 /　 DVD-R</div><h1>盘面里的 Ubuntu</h1><small>月下双鹤　·　内存启动版　·　Ubuntu Server 26.04.1 LTS</small></div>
+<div class="meta"><span class="mono">RITEKF1　/　4.71 GB</span><br><small>2,297,888 个扇区　·　每组 8 字节</small></div></header>
+<article>
+<section class="mainview">
+<div class="bar" id="layers"><button aria-pressed="true">选中文件</button><button aria-pressed="false">全部落点</button><button aria-pressed="false">原始图案</button></div>
+<div class="canvas"><canvas width="1536" height="1536" aria-label="可点击的盘面示意图"></canvas>
+<div class="center"><small id="centerTitle">文件大小</small><b class="mono" id="size"></b><span id="radial"></span></div></div>
+<p class="hint" id="pointer">点选盘面半径查找文件，或在目录中选择文件。</p>
+</section>
+<section class="right">
+<div class="head"><h2>文件位置</h2><small id="count"></small></div>
+<div class="group" id="tabs"><button aria-pressed="true">原版 ISO 内部</button><button aria-pressed="false">外层启动文件</button><button aria-pressed="false">索引与保留区</button></div>
+<input type="search" placeholder="搜索文件名，如 initrd、vmlinuz、nvidia" aria-label="搜索文件">
+<div id="list"></div>
+<div class="detail"><div id="tag"></div><p id="path"></p>
+<div class="stats"><div><small>首个扇区</small><span class="value" id="start"></span></div><div><small>最后扇区</small><span class="value" id="end"></span></div><div><small>半径范围 / mm</small><span class="value" id="range"></span></div></div>
+<div class="scale"></div><div class="ruler mono"><span>24.06</span><span>58.23</span></div>
+</div>
+</section>
+</article>
+<footer>青色表示数据落点模拟。描边表示文件跨越的半径范围，黑白笔画仍保留。细于屏幕像素的范围用描边放大显示。点选按半径估算，不定位到单个角度。仅列出有内容的目录记录，原版与外层同名文件可能各占一份空间。</footer>
+</main>
+<script>
+'use strict';
+const items=__ITEMS__, el=s=>document.querySelector(s), show=(s,t)=>el(s).textContent=t;
+const c=el('canvas'), g=c.getContext('2d'), art=new Image(), data=new Image(), R=768, a=24.063112765327595, b=58.22734793558852, end=2297888;
+const radial=lba=>Math.sqrt(a*a+(b*b-a*a)*lba/end), pixel=lba=>radial(lba)/b*R, num=n=>n.toLocaleString('en-US');
+const human=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':n>=1000?(n/1000).toFixed(1)+' kB':n+' B';
+const labels=['灰区混排','引导卷 · 连续存储','原版 ISO 结构','引导与索引','剩余灰区'];
+let layer=0,tab=0,current=null,ready=false,shown=[];
+function pressed(group,idx){[...el(group).children].forEach((x,i)=>x.setAttribute('aria-pressed',String(idx===i)))}
+function draw(){
+ if(!ready)return;
+ g.clearRect(0,0,1536,1536);
+ g.drawImage(layer===1?data:art,0,0);
+ if(layer||!current)return;
+ for(const [s,t] of current[3]){
+  const r1=pixel(s),r2=pixel(t);
+  g.save();g.beginPath();g.arc(R,R,r2,0,2*Math.PI);g.arc(R,R,r1,0,2*Math.PI,true);g.clip('evenodd');
+  if(current[0]===3||current[0]===4){g.fillStyle='#4cdbbf80';g.fillRect(0,0,1536,1536)}
+  else g.drawImage(data,0,0);
+  g.restore();
+  for(const r of [r1,r2]){g.strokeStyle='#8ef4d8';g.lineWidth=4;g.beginPath();g.arc(R,R,r,0,Math.PI*2);g.stroke()}
+ }
+}
+function switchLayer(i){layer=i;pressed('#layers',i);draw()}
+function choose(row){
+ current=row;
+ const [kind,path,length,spans]=row,x=spans[0][0],y=spans.at(-1)[1];
+ show('#tag',labels[kind]+(spans.length>1?' · 跨越启动区，分两段':''));
+ show('#path',path);show('#size',human(length));show('#start',num(x));show('#end',num(y-1));
+ show('#range',radial(x).toFixed(3)+' – '+radial(y).toFixed(3));show('#radial',num(length)+' B');
+ show('#centerTitle',kind<2?'文件大小':'区域大小');
+ const scale=el('.scale');scale.replaceChildren();
+ for(const [s,t] of spans){
+  const bar=document.createElement('i');
+  bar.style.left=(100*(radial(s)-a)/(b-a))+'%';bar.style.width=100*(radial(t)-radial(s))/(b-a)+'%';scale.append(bar);
+ }
+ pressed('#list',shown.indexOf(row));switchLayer(0);
+}
+const section=kind=>kind<2?kind:2;
+function populate(preferred){
+ const query=el('input').value.trim().toLowerCase();
+ shown=items.filter(x=>section(x[0])===tab && x[1].toLowerCase().includes(query)).sort((x,y)=>y[2]-x[2]);
+ show('#count',num(shown.length)+' 项');
+ const list=el('#list');list.replaceChildren();list.scrollTop=0;
+ for(const row of shown){
+  const button=document.createElement('button'),name=document.createElement('span'),size=document.createElement('small');
+  name.textContent=row[1].split('/').at(-1);size.textContent=human(row[2]);size.className='mono';
+  button.title=row[1];button.append(name,size);button.onclick=()=>choose(row);list.append(button);
+ }
+ if(!shown.length){const p=document.createElement('p');p.textContent='未找到匹配项，盘面保留上次选择。';list.append(p);return}
+ choose(preferred||shown[0]);
+ if(preferred){const node=list.children[shown.indexOf(preferred)];list.scrollTop=node.offsetTop-list.children[0].offsetTop-list.clientHeight/2+node.clientHeight/2}
+}
+function change(i,preferred){tab=i;pressed('#tabs',i);el('input').value='';populate(preferred)}
+[...el('#tabs').children].forEach((x,i)=>x.onclick=()=>change(i));
+[...el('#layers').children].forEach((x,i)=>x.onclick=()=>switchLayer(i));
+el('input').oninput=()=>populate();
+function find(ev){
+ const box=c.getBoundingClientRect(),r=Math.hypot((ev.clientX-box.left)/box.width-.5,(ev.clientY-box.top)/box.height-.5)*2*b;
+ if(r<a||r>=b)return;
+ const lba=Math.floor((r*r-a*a)/(b*b-a*a)*end);
+ const row=items.find(row=>row[3].some(([s,t])=>s<=lba&&lba<t));
+ show('#pointer',r.toFixed(2)+' mm　·　LBA ≈ '+num(lba)+'　·　'+(row?row[1].split('/').at(-1).slice(0,42):'图案或填充'));
+ return row;
+}
+c.onpointermove=find;c.onclick=ev=>{const row=find(ev);if(row)change(section(row[0]),row)};
+c.onpointerleave=()=>show('#pointer','点选盘面半径查找文件，或在目录中选择文件。');
+art.src='__ART__';data.src='__DATA__';
+Promise.all([art.decode(),data.decode()]).then(()=>{ready=true;populate();document.body.dataset.ready='yes'});
+</script>
+</html>
