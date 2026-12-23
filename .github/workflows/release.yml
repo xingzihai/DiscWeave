@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 env:
-  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version || 'test' }}
+  DISCWEAVE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version || 'test' }}
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -30,13 +30,13 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
         run: |
-          [[ "$VERSION" == test || "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$DISCWEAVE_TAG" == test || "$DISCWEAVE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           if [[ "$PLATFORM" == linux ]]; then
-            tools/build-linux-release.sh "$VERSION"
+            tools/build-linux-release.sh "$DISCWEAVE_TAG"
             tar xzf dist/*.tar.gz -C "$RUNNER_TEMP"
             python3 -B "$RUNNER_TEMP/DiscWeave/tests/test_dvd_blend.py" -v
           else
-            tools/package-windows.sh "$VERSION"
+            tools/package-windows.sh "$DISCWEAVE_TAG"
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -79,9 +79,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum "DiscWeave-$VERSION-linux-x64.tar.gz" "DiscWeave-$VERSION-windows-x64.zip" > SHA256SUMS
-          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --prerelease --title "DiscWeave · 光织 $VERSION — Windows & Linux" \
+          sha256sum "DiscWeave-$DISCWEAVE_TAG-linux-x64.tar.gz" "DiscWeave-$DISCWEAVE_TAG-windows-x64.zip" > SHA256SUMS
+          gh release create "$DISCWEAVE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "DiscWeave · 光织 $DISCWEAVE_TAG — Windows & Linux" \
             --notes "Windows x64 请完整解压 ZIP，运行 DiscWeave.exe，需 WebView2。Linux x64 请解压 tar.gz，运行 linux-gui/run.sh。跨发行版融合启动仅限 Linux。两个包均附示例与 DIS 标定导入。Windows 程序未签名。请先核对 SHA256SUMS。
 
           Extract the entire ZIP on Windows x64 (WebView2 required, unsigned). Linux Live authoring requires the Linux package. See [setup and examples](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/README.en.md)." \
