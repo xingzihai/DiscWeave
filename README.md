@@ -2,7 +2,7 @@
 
 **把文件织进图案，让 Linux 从画中启动。**
 
-[下载 Linux x86-64 预览版](https://github.com/xingzihai/DiscWeave/releases) · [English](README.en.md) · [工作台手册](linux-gui/README.md) · [盘片标定](#换一款光盘) · [参与开发](CONTRIBUTING.md)
+[下载 Windows / Linux x64 预览版](https://github.com/xingzihai/DiscWeave/releases) · [English](README.en.md) · [工作台手册](linux-gui/README.md) · [盘片标定](#换一款光盘) · [参与开发](CONTRIBUTING.md)
 
 DiscWeave 在可刻录 DVD 的数据面上绘图。下方三张照片拍的是《月下双鹤》。换个角度，山峰、鹤翼和月亮就会从反光中显现。彩虹来自光盘本身，软件控制的是明暗。
 
@@ -16,11 +16,19 @@ DiscWeave 在可刻录 DVD 的数据面上绘图。下方三张照片拍的是�
 
 ## 五分钟体验
 
+### Windows x64
+
+下载 [Windows ZIP 和 SHA256SUMS](https://github.com/xingzihai/DiscWeave/releases)。在 PowerShell 中用 `Get-FileHash .\DiscWeave-v0.2.0-windows-x64.zip` 核对 SHA-256。完整解压后打开 `DiscWeave.exe`，保留所有子目录。预览版未签名，已附 .NET 和归档还原所需的 Python。若提示缺少 WebView2，请安装 [微软运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。
+
+工作台会加载《月下双鹤》。选择「纠错归档」，添加 `examples\letters` 文件夹，选好盘片或导入 DIS 标定，再按下方步骤预览。导出完整 DVD 请使用 NTFS 或 exFAT，FAT32 的单文件限制会导致写入失败。跨发行版的「Linux 融合启动」需要 Linux 版，Windows 可用「保留启动 ISO」和实验性 Ubuntu 模式。
+
+### Linux x64
+
 从 [Releases](https://github.com/xingzihai/DiscWeave/releases) 下载 Linux 包和同目录的 SHA256SUMS。桌面环境需 Python 3.10+、PyGObject、Pillow、GTK 3 和 WebKitGTK 4.1。以 Ubuntu 24.04 或 Linux Mint 22 为例，在下载目录执行以下命令。
 
 ```bash
-sha256sum -c SHA256SUMS
-tar -xzf DiscWeave-v0.1.0-linux-x64.tar.gz
+sha256sum --ignore-missing -c SHA256SUMS
+tar -xzf DiscWeave-v0.2.0-linux-x64.tar.gz
 cd DiscWeave
 sudo apt install python3-gi python3-pil gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 ./linux-gui/run.sh --format guard-archive --fit-ink --input examples/letters
@@ -52,6 +60,6 @@ sudo apt install python3-gi python3-pil gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 
 ## 项目来源
 
-DiscWeave 是基于 [Disc Image Studio](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/tree/c6a25b2bd48961e87b033fb41349c4a7cb99fe32) 的独立衍生项目。感谢上游贡献者提供的光盘编码、轨道几何、标定和实测预设。继承的 Windows 工程与[原版文档](UPSTREAM.md)保留原名。本项目的新增工作台在 Linux x86-64 上发布。
+DiscWeave 是基于 [Disc Image Studio](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/tree/c6a25b2bd48961e87b033fb41349c4a7cb99fe32) 的独立衍生项目。感谢上游贡献者提供的光盘编码、轨道几何、标定和实测预设。继承的 Windows 工程与[原版文档](UPSTREAM.md)保留原名。本项目的新增工作台在 Windows / Linux x64 上发布。
 
 [GPL-3.0-or-later](LICENSE) · [修改记录](CHANGELOG.md) · [许可说明](LICENSE-NOTICE.md) · [第三方组件](THIRD-PARTY-NOTICES.txt) · [安全反馈](SECURITY.md)

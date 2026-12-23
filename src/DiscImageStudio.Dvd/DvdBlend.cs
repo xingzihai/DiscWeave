@@ -34,11 +34,13 @@ public static class DvdBlend
         }
     }
 
-    private static void Progress(double value, string message) =>
-        Console.WriteLine(JsonSerializer.Serialize(new { value, message }, Json));
-
-    public static void Run(string path, CancellationToken token)
+    public static void Run(string path, CancellationToken token, Action<double,string>? onProgress = null)
     {
+        void Progress(double value, string message)
+        {
+            if (onProgress != null) onProgress(value,message);
+            else Console.WriteLine(JsonSerializer.Serialize(new { value, message }, Json));
+        }
         var request = JsonSerializer.Deserialize<Request>(File.ReadAllBytes(path), Json)
             ?? throw new ArgumentException("缺少排布参数。");
         var disc = request.Geometry ?? throw new ArgumentException("请选择盘片参数。");

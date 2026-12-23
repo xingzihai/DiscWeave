@@ -5,13 +5,14 @@ cd "$(dirname "$0")/.."
 runtime=${1:?provide a Linux x64 .NET runtime directory}
 test -x "$runtime/dotnet"
 test -x bin/dis-live
-dest=dist/DiscWeave-v0.1.0-linux-x64.tar.gz
+version=${2:-v0.2.0}
+dest=dist/DiscWeave-$version-linux-x64.tar.gz
 mkdir -p dist
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/DiscWeave/bin/app"
 app="$stage/DiscWeave"
-git archive HEAD -- ':!docs/images' ':!docs/examples' ':!src/DiscImageStudio.App' ':!packaging' | tar -x -C "$app"
+git archive HEAD -- ':!.github' ':!docs/images' ':!docs/examples' ':!src/DiscImageStudio.App' ':!packaging' | tar -x -C "$app"
 git archive HEAD -- 'docs/examples/*/*.calibration.json' | tar -x -C "$app"
 cp -a "$runtime" "$app/bin/runtime"
 cp src/DiscImageStudio.Cli/bin/Release/net10.0/*.{dll,json} "$app/bin/app/"

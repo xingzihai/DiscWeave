@@ -18,7 +18,8 @@
 
   const post = (action, data = {}) => {
     try {
-      window.webkit.messageHandlers.studio.postMessage(JSON.stringify({action, ...data}));
+      if(window.chrome?.webview) window.chrome.webview.postMessage({action,...data});
+      else window.webkit.messageHandlers.studio.postMessage(JSON.stringify({action, ...data}));
     } catch (e) {
       fail('请从 DiscWeave 的桌面启动器打开工作台。');
     }
@@ -399,6 +400,7 @@
       updateFiles();
       idle();
       edited(changed);
+      if(data.smoke && window.chrome?.webview) processArt("preview");
     } else if(data.type==='result') {
       progress('正在载入精确排布…',1,false);
       const [preview,map]=await Promise.all([loadImage(data.preview),loadImage(data.map)]);
@@ -545,5 +547,9 @@
   updateEditor();
   refreshView();
   controls();
+  if(window.chrome?.webview) {
+    $('format').querySelector('[value="linux-live"]').remove();
+    window.chrome.webview.addEventListener('message',e=>window.receive(e.data));
+  }
   post('ready');
 })();

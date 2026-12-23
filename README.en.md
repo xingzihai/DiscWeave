@@ -2,7 +2,7 @@
 
 **Draw on the data side of a DVD and boot Linux from the artwork.**
 
-[简体中文](README.md) · [Linux x86-64 downloads](https://github.com/xingzihai/DiscWeave/releases) · [Examples](examples/README.md)
+[简体中文](README.md) · [Windows / Linux x64 downloads](https://github.com/xingzihai/DiscWeave/releases) · [Examples](examples/README.md)
 
 | Physical DVD | Layout preview |
 |:--:|:--:|
@@ -12,11 +12,17 @@ DiscWeave maps a picture to the spiral of a recordable single-layer DVD. In prot
 
 ## Try it
 
+### Windows x64
+
+Verify the ZIP with `Get-FileHash .\DiscWeave-v0.2.0-windows-x64.zip` against SHA256SUMS. Extract everything and open `DiscWeave.exe`. The unsigned preview bundles .NET and embedded Python. Install [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if missing. Select 纠错归档 and add the sample folder `examples\letters`. Export to NTFS or exFAT for full-size DVDs. Multi-distribution Linux Live authoring is Linux-only. Boot ISO preservation and experimental Ubuntu modes are available on Windows.
+
+### Linux x64
+
 Download the tarball and SHA256SUMS from the release. On Ubuntu 24.04 or Mint 22 with a graphical desktop, run the following commands.
 
 ```bash
-sha256sum -c SHA256SUMS
-tar -xzf DiscWeave-v0.1.0-linux-x64.tar.gz
+sha256sum --ignore-missing -c SHA256SUMS
+tar -xzf DiscWeave-v0.2.0-linux-x64.tar.gz
 cd DiscWeave
 sudo apt install python3-gi python3-pil gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 ./linux-gui/run.sh --format guard-archive --fit-ink --input examples/letters

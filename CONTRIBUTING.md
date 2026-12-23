@@ -16,3 +16,16 @@ The release bundles the CLI Release DLLs, the static bin/dis-live built by build
 For media reports include the MID, ring code, drive model, recording speed, preset and readback result. Share only images and calibration data you have permission to publish.
 
 To package a clean, committed source checkout after building, run `./tools/package-discweave.sh /path/to/dotnet-runtime-10-linux-x64`. Use a standalone runtime directory containing dotnet, host, shared and the runtime notices. The binary download omits the upstream Windows UI and large reference media. Use the matching source archive for the full tree.
+
+## Desktop releases
+
+On Ubuntu 24.04 with .NET 10 SDK, gcc, libssl-dev, zlib1g-dev, curl, zip and unzip, run these separately from a clean commit.
+
+```sh
+tools/build-linux-release.sh v0.2.0
+tools/package-windows.sh v0.2.0
+```
+
+The Linux packaging script archives HEAD. Cross-publish Windows from Linux to include the native Linux readers. The Windows package pins the CPython embedded archive by SHA-256. Run the extracted DiscWeave.exe with `--smoke-test` on Windows x64 with WebView2. It loads a DIS preset and sample artwork, writes a small protected archive and checks both recovered files.
+
+Run **Desktop builds** without a version for validation only. Supply a fresh vX.Y.Z on main to create a preview after tests pass, or push a matching tag. The publish job alone gets write permission. Pull requests build and test without publishing.

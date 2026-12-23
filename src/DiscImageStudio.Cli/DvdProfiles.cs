@@ -6,9 +6,9 @@ using DiscImageStudio.Dvd;
 
 namespace DiscImageStudio.Cli;
 
-internal static class DvdProfiles
+public static class DvdProfiles
 {
-    internal static string Read(string path)
+    public static string Read(string path)
     {
         var profiles = new List<object>();
         void Add(string name, long total, long available, double inner, double outer,
